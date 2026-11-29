@@ -1,10 +1,16 @@
 # 우리지금만나
 
+[![ci](https://github.com/jiwon026/meetpoint/actions/workflows/ci.yml/badge.svg)](https://github.com/jiwon026/meetpoint/actions/workflows/ci.yml)
+
 친구들이 각자 출발역을 넣으면 모두에게 공평한 만남 장소를 골라 주는 웹 서비스입니다. 수도권 지하철 기준으로 가장 오래 걸리는 사람의 이동 시간이 가장 짧은 동네를 추천하고, 그 동네의 맛집, 카페, 술집, 놀거리, 행사를 함께 보여 줍니다.
+
+친구들과 "중간에서 보자"고 정해도 가장 멀리 사는 두 사람 중 한 명은 늘 희생해야 했습니다. 지도에서 찍은 한가운데가 지하철로는 한가운데가 아니었기 때문입니다. 중간이어도 가서 할 게 없으면 그게 또 문제였습니다. 그래서 지하철 시간으로 공평한 역을 고르고 그 동네에서 할 것까지 한 번에 보여 주도록 만들었습니다.
 
 **https://meetpoint-kappa.vercel.app**
 
 가입은 없습니다. 출발지를 넣고 "추천 보기"를 누르면 방 링크가 생기고, 링크를 받은 친구가 자기 출발지를 더하면 추천이 다시 계산됩니다.
+
+2026년 10월 6일부터 11월 28일까지 198명이 들어와 115명이 방을 만들었습니다(로봇과 자동 방문 제외, Amplitude 기준).
 
 <table>
   <tr>
@@ -66,7 +72,7 @@ backend/
     transit/        역간 시간표 조회
     geocoding/      주소를 좌표로, 가까운 역 찾기
     places/         맛집, 카페, 술집, 놀거리
-    events/         행사와 공연
+    events/         서울시 문화행사
   pipeline/       공공데이터를 역, 역간 시간표, 거점 CSV로 바꾸는 단계별 스크립트
   data/           원본(raw), 손으로 고친 거점 목록(manual), 결과 CSV(out)
   migrations/     운영 DB 구조 변경 SQL
