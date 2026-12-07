@@ -62,7 +62,7 @@ test("펼친 카드는 수치와 사람별 시간을 보여주고, 둘러보기�
   expect(within(card).getByText("어디서든 오기 쉬운 교통 중심")).toBeInTheDocument();
   expect(within(card).getByText("평균")).toBeInTheDocument();
   expect(within(card).getByText("약 17분")).toBeInTheDocument();
-  expect(within(card).queryByRole("link", { name: /둘러보기/ })).toBeNull();
+  expect(within(card).queryByRole("link", { name: /맛집, 카페 보기/ })).toBeNull();
 });
 
 test("아래 둘러보기 버튼은 펼친 카드의 동네 이름과 주소를 따라간다 (필터 유지)", async () => {
@@ -70,13 +70,13 @@ test("아래 둘러보기 버튼은 펼친 카드의 동네 이름과 주소를 
   const user = userEvent.setup();
   show({ filter: { regions: ["서울"], themes: ["cafe"] } });
   const cards = await screen.findAllByTestId("hub-card");
-  expect(screen.getByRole("link", { name: "양재 둘러보기" })).toHaveAttribute(
+  expect(screen.getByRole("link", { name: "양재 맛집, 카페 보기" })).toHaveAttribute(
     "href",
     "/r/abc123/hubs/1?region=%EC%84%9C%EC%9A%B8&theme=cafe",
   );
   await user.click(within(cards[1]).getByRole("button", { expanded: false }));
-  expect(screen.queryByRole("link", { name: "양재 둘러보기" })).toBeNull();
-  expect(screen.getByRole("link", { name: "교대 둘러보기" })).toHaveAttribute(
+  expect(screen.queryByRole("link", { name: "양재 맛집, 카페 보기" })).toBeNull();
+  expect(screen.getByRole("link", { name: "교대 맛집, 카페 보기" })).toHaveAttribute(
     "href",
     "/r/abc123/hubs/2?region=%EC%84%9C%EC%9A%B8&theme=cafe",
   );

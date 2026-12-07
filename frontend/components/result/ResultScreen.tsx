@@ -151,8 +151,9 @@ export function ResultScreen({ slug, filter, onFilterChange, onAddPeople }: Prop
       {openRec && (
         <StickyAction>
           {/* 펼친 카드의 동네로 간다. 휴대폰 화면에서 카드 안 버튼이 고정 줄에 가려 아무도 누르지 않아 여기로 옮겼다(2026-10-26). */}
+          {/* 무엇이 나오는지 버튼에 적는다. "둘러보기"일 때 추천을 본 40명 중 누른 사람이 없었다(11/16~12/7). 효과는 hub_viewed로 본다. */}
           <Link href={`/r/${slug}/hubs/${openRec.hub_id}${query}`} data-tour="explore" className={PRIMARY_BUTTON}>
-            {openRec.name} 둘러보기
+            {openRec.name} 맛집, 카페 보기
           </Link>
         </StickyAction>
       )}
