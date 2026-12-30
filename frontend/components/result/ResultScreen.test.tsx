@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
-import { afterEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { ResultOut } from "@/lib/api/types";
 import { track } from "@/lib/analytics";
 import { NO_FILTER } from "@/lib/filter";
@@ -20,6 +20,11 @@ function show(props: Partial<Parameters<typeof ResultScreen>[0]> = {}) {
     <ResultScreen slug="abc123" filter={NO_FILTER} onFilterChange={vi.fn()} onAddPeople={vi.fn()} {...props} />,
   );
 }
+
+// 카드 속 가게 미리 보기는 HubPreview.test.tsx에서 본다. 여기서는 비워 둔다.
+beforeEach(() => {
+  server.use(http.get(`${API}/rooms/abc123/hubs/:id/content`, () => HttpResponse.json({ kind: "food", items: [], error: null })));
+});
 
 afterEach(() => {
   Reflect.deleteProperty(navigator, "share");

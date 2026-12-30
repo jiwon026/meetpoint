@@ -6,9 +6,11 @@ import type { RecommendationOut } from "@/lib/api/types";
 import { aboutMinutes } from "@/lib/format";
 import { MSG_LEGS_MISSING, MSG_THEME_MATCH, msgSlowerThanBest } from "@/lib/messages";
 import { FairnessStats } from "./FairnessStats";
+import { HubPreview } from "./HubPreview";
 import { LegBars } from "./LegBars";
 
 type Props = {
+  slug: string;
   rec: RecommendationOut;
   rank: number;
   expanded: boolean;
@@ -18,7 +20,7 @@ type Props = {
 };
 
 // 둘러보기 버튼은 카드가 아니라 추천 화면 아래 고정 줄에 있다. 펼친 카드의 동네로 간다(ResultScreen).
-export function HubCard({ rec, rank, expanded, onToggle, best, mine }: Props) {
+export function HubCard({ slug, rec, rank, expanded, onToggle, best, mine }: Props) {
   const extra = best === null ? 0 : rec.max_minutes - best;
   return (
     <article data-testid="hub-card" className={`${CARD} ${expanded ? "border-primary" : ""}`}>
@@ -61,6 +63,7 @@ export function HubCard({ rec, rank, expanded, onToggle, best, mine }: Props) {
             </p>
           )}
           {rec.vibe_summary && <p className="text-sm text-ink-sub">{rec.vibe_summary}</p>}
+          <HubPreview slug={slug} hubId={rec.hub_id} rank={rank} />
           {extra > 0 && <p className="text-sm font-semibold text-accent">{msgSlowerThanBest(extra)}</p>}
           {rec.legs.length === 0 ? (
             <p className="text-sm text-ink-mute">{MSG_LEGS_MISSING}</p>

@@ -30,6 +30,8 @@ export type AnalyticsEvents = {
   result_filter_changed: { kind: "region" | "theme"; value: string };
   hub_card_opened: { rank: number };
   directions_clicked: { rank: number };
+  // 펼친 추천 카드에 미리 보여준 가게를 눌러 카카오맵으로 갔을 때. rank는 그 카드의 순위.
+  hub_preview_clicked: { kind: "food" | "cafe" | "drink"; rank: number };
   hub_viewed: { hub_name: string; region: string; rank: number };
   content_tab_selected: { kind: "food" | "cafe" | "drink" | "play" | "event" };
   place_sort_changed: { kind: "food" | "cafe" | "drink"; sort: "recommended" | "distance" };

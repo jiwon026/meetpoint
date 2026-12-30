@@ -35,3 +35,8 @@ test("예시 방은 바꿀 수 없다", async () => {
     message: "예시 화면이라 바꿀 수 없어요",
   });
 });
+
+test("1위가 아닌 거점에는 1위 동네의 가게를 돌려주지 않는다", async () => {
+  const other = (await demoResponse(`/rooms/demo/hubs/${DEMO_HUB_ID + 1}/content?kind=food&sort=recommended`)) as ContentOut;
+  expect(other.items).toEqual([]);
+});
