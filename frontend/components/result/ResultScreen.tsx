@@ -132,6 +132,7 @@ export function ResultScreen({ slug, filter, onFilterChange, onAddPeople }: Prop
             {recs.map((rec, index) => (
               <li key={rec.hub_id}>
                 <HubCard
+                  slug={slug}
                   rec={rec}
                   rank={index + 1}
                   expanded={rec.hub_id === open}

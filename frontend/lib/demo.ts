@@ -34,11 +34,13 @@ export async function demoResponse(path: string): Promise<unknown | null> {
     return { ...data.room, meet_date: meet, expires_at: `${addDaysIso(meet, 7)}T00:00:00` };
   }
   if (pathname === `${PREFIX}/result`) return data.result;
-  const content = pathname.match(/^\/rooms\/demo\/hubs\/\d+\/content$/);
+  const content = pathname.match(/^\/rooms\/demo\/hubs\/(\d+)\/content$/);
   if (content) {
     const params = new URLSearchParams(query);
     const kind = params.get("kind") ?? "food";
     const sort = params.get("sort");
+    // 담아 둔 가게는 1위 거점 것뿐이다. 다른 거점 카드에 엉뚱한 동네 가게를 보여주지 않는다.
+    if (Number(content[1]) !== DEMO_HUB_ID) return { kind, items: [], error: null };
     const key = sort ? `kind=${kind}&sort=${sort}` : `kind=${kind}`;
     return data.content[key] ?? { kind, items: [], error: null };
   }
