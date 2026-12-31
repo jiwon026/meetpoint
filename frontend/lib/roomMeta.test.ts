@@ -44,3 +44,10 @@ test("슬러그를 인코딩해서 보낸다", async () => {
   await roomMetadata("a b/c");
   expect(seen).toBe("/rooms/a%20b%2Fc");
 });
+
+test("사용법 보기의 예시 방은 서버에 묻지 않는다", async () => {
+  let calls = 0;
+  server.use(http.get(`${API}/rooms/demo`, () => (calls++, HttpResponse.json({ detail: "x" }, { status: 404 }))));
+  expect(await roomMetadata("demo")).toEqual({ title: "우리지금만나", robots: NOINDEX });
+  expect(calls).toBe(0);
+});

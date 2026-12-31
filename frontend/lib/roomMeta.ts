@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { API_BASE } from "@/lib/api/client";
 import type { RoomOut } from "@/lib/api/types";
 import { SERVICE_NAME } from "@/lib/constants";
+import { DEMO_SLUG } from "@/lib/demo";
 
 // 무료 서버는 잠들었다 깨는 데 1분쯤 걸린다. 제목 때문에 페이지가 그만큼 늦게 뜨면 안 된다.
 export const META_TIMEOUT_MS = 3000;
@@ -28,7 +29,8 @@ async function fetchRoom(slug: string, timeoutMs: number): Promise<RoomOut | nul
 }
 
 export async function roomMetadata(slug: string, timeoutMs: number = META_TIMEOUT_MS): Promise<Metadata> {
-  const room = await fetchRoom(slug, timeoutMs);
+  // 예시 방은 서버에 없다. 물으면 404가 없는 방 횟수에 쌓이고, 서버가 자고 있으면 화면이 늦게 뜬다.
+  const room = slug === DEMO_SLUG ? null : await fetchRoom(slug, timeoutMs);
   if (!room) return { title: SERVICE_NAME, robots: NOINDEX };
   return {
     title: `${room.title} | ${SERVICE_NAME}`,
