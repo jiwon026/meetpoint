@@ -1,6 +1,6 @@
-import { renderHook, waitFor } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import { expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { API, participant, result, room } from "@/lib/test/fixtures";
 import { clientWrapper } from "@/lib/test/render";
 import { server } from "@/lib/test/server";
@@ -9,12 +9,15 @@ import {
   resultPath,
   shouldRetry,
   useAddParticipant,
+  useHubContent,
   usePlaceSearch,
   useResult,
   useRoom,
   useSetParticipantActive,
   useStationSearch,
 } from "./hooks";
+
+afterEach(() => vi.useRealTimers());
 
 test("resultPath는 필터를 쿼리로 붙인다", () => {
   expect(resultPath("abc123", { regions: null, themes: null })).toBe("/rooms/abc123/result");
@@ -33,6 +36,49 @@ test("useRoom은 방을 불러온다", async () => {
   server.use(http.get(`${API}/rooms/abc123`, () => HttpResponse.json(room({ title: "주말" }))));
   const { result: hook } = renderHook(() => useRoom("abc123"), { wrapper: clientWrapper() });
   await waitFor(() => expect(hook.current.data?.title).toBe("주말"));
+});
+
+// 없는 방을 계속 부르면 서버가 그 IP를 막아 다른 방까지 못 쓴다. 서버 오류는 곧 나을 수 있어 계속 부른다.
+test.each([
+  [404, 1],
+  [410, 1],
+  [500, 4],
+])("방과 추천은 %i를 받은 뒤 30초 동안 모두 %i번 부른다", async (status, expected) => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  const calls = { room: 0, result: 0 };
+  const fail = () => HttpResponse.json({ detail: "x" }, { status });
+  server.use(
+    http.get(`${API}/rooms/gone22`, () => (calls.room++, fail())),
+    http.get(`${API}/rooms/gone22/result`, () => (calls.result++, fail())),
+  );
+  const { result: hook } = renderHook(
+    () => [useRoom("gone22"), useResult("gone22", { regions: null, themes: null })],
+    { wrapper: clientWrapper() },
+  );
+  await waitFor(() => expect(hook.current.every((query) => query.isError)).toBe(true));
+  for (let i = 0; i < 3; i++) await act(() => vi.advanceTimersByTimeAsync(10_100));
+  expect(calls).toEqual({ room: expected, result: expected });
+});
+
+test("useHubContent는 오류가 담긴 응답이면 다시 열 때 새로 부르고, 제대로 받으면 다시 부르지 않는다", async () => {
+  let calls = 0;
+  server.use(
+    http.get(`${API}/rooms/abc123/hubs/1/content`, () => {
+      calls++;
+      return HttpResponse.json({ kind: "food", items: [], error: calls === 1 ? "지금 불러올 수 없어요" : null });
+    }),
+  );
+  const wrapper = clientWrapper();
+  const open = () => renderHook(() => useHubContent("abc123", 1, "food", "recommended"), { wrapper });
+  const first = open();
+  await waitFor(() => expect(first.result.current.data?.error).toBe("지금 불러올 수 없어요"));
+  first.unmount();
+  const second = open();
+  await waitFor(() => expect(second.result.current.data?.error).toBeNull());
+  second.unmount();
+  const third = open();
+  expect(third.result.current.fetchStatus).toBe("idle");
+  expect(calls).toBe(2);
 });
 
 test("useResult는 필터를 쿼리로 보낸다", async () => {

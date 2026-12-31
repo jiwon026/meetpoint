@@ -25,6 +25,12 @@ export function shouldRetry(failureCount: number, error: unknown): boolean {
   return failureCount < 2;
 }
 
+// 없거나(404) 지난(410) 방은 다시 불러도 돌아오지 않는다. 계속 부르면 서버가 그 IP를 막아 다른 방까지 못 쓴다.
+function pollInterval(query: { state: { error: ApiError | null } }): number | false {
+  const status = query.state.error?.status;
+  return status === 404 || status === 410 ? false : POLL_MS;
+}
+
 export function resultPath(slug: string, filter: ResultFilter): string {
   return `/rooms/${slug}/result${filterQuery(filter)}`;
 }
@@ -40,7 +46,7 @@ export function useRoom(slug: string) {
   return useQuery<RoomOut, ApiError>({
     queryKey: ["room", slug],
     queryFn: () => request<RoomOut>(`/rooms/${slug}`),
-    refetchInterval: POLL_MS,
+    refetchInterval: pollInterval,
   });
 }
 
@@ -49,7 +55,7 @@ export function useResult(slug: string, filter: ResultFilter, options: { poll?: 
   return useQuery<ResultOut, ApiError>({
     queryKey: ["result", slug, path],
     queryFn: () => request<ResultOut>(path),
-    refetchInterval: options.poll === false ? false : POLL_MS,
+    refetchInterval: options.poll === false ? false : pollInterval,
     // 필터를 바꾸는 동안 이전 목록을 유지해 화면이 깜빡이지 않게 한다.
     placeholderData: keepPreviousData,
   });
@@ -153,7 +159,8 @@ export function useHubContent(slug: string, hubId: number, kind: ContentKind, so
   return useQuery<ContentOut, ApiError>({
     queryKey: ["content", slug, hubId, query],
     queryFn: () => request<ContentOut>(`/rooms/${slug}/hubs/${hubId}/content?${query}`),
-    staleTime: Infinity,
+    // 외부 API가 실패해도 서버는 200에 error를 담아 준다. 그 응답은 붙잡아 두지 않고 다시 열 때 새로 부른다.
+    staleTime: (query) => (query.state.data?.error ? 0 : Infinity),
     refetchOnWindowFocus: false,
   });
 }
