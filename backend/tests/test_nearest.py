@@ -26,12 +26,18 @@ def test_walk_minutes_are_positive_and_increasing(seeded):
 
 
 def test_far_from_any_station_falls_back_to_bus(seeded):
-    # 과천 근처, 시드 역들에서 2km 넘게 떨어진 지점
-    result = nearest_stations(37.4300, 126.9900, _stations(seeded))
+    # 강남역에서 남쪽으로 약 3km. 가까우면 최소 시간인 15분이다.
+    result = nearest_stations(37.4709, 127.0276, _stations(seeded))
     assert len(result) == 1
     assert result[0].via == "bus"
     assert result[0].walk_minutes == 15
     assert result[0].station_name == "강남"
+
+
+def test_bus_minutes_grow_with_distance(seeded):
+    # 과천 근처, 강남역에서 약 8.2km. 15분으로 고정하면 멀리서 오는 사람이 가까운 것처럼 계산된다.
+    result = nearest_stations(37.4300, 126.9900, _stations(seeded))
+    assert [(r.station_name, r.via, r.walk_minutes) for r in result] == [("강남", "bus", 33)]
 
 
 def test_station_walk_is_immutable():
