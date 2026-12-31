@@ -14,7 +14,7 @@ test("참여와 빠진 사람을 나눠 보여준다", () => {
   render(<Roster participants={PEOPLE} mine={[1]} busyId={null} onSetActive={vi.fn()} />);
   expect(screen.getByRole("heading", { name: "참여 2명, 빠진 사람 1명" })).toBeInTheDocument();
   expect(screen.getByText("내가 등록")).toBeInTheDocument();
-  expect(screen.getByText("신림 출발, 버스 15분 포함")).toBeInTheDocument();
+  expect(screen.getByText("신림 출발, 버스 시간 포함")).toBeInTheDocument();
   const away = screen.getByRole("heading", { name: "빠진 사람" }).parentElement as HTMLElement;
   expect(within(away).getByText("현우")).toBeInTheDocument();
 });

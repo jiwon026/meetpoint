@@ -21,7 +21,7 @@ test("가장 오래 걸리는 사람만 강조하고 막대 길이는 비율대�
 test("내가 넣은 사람과 버스 구간을 표시한다", () => {
   render(<LegBars legs={LEGS} mine={[1]} />);
   expect(screen.getByText("나")).toBeInTheDocument();
-  expect(screen.getByText("신림, 버스 15분 포함")).toBeInTheDocument();
+  expect(screen.getByText("신림, 버스 시간 포함")).toBeInTheDocument();
 });
 
 test("여러 명을 내가 넣었으면 누구에게도 나 표시를 붙이지 않는다", () => {

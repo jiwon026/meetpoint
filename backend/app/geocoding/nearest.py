@@ -1,7 +1,7 @@
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from app.geo import BUS_FALLBACK_MINUTES, MAX_WALK_KM, haversine_km, walk_minutes
+from app.geo import MAX_WALK_KM, bus_minutes, haversine_km, walk_minutes
 from app.models import Station
 
 
@@ -27,5 +27,5 @@ def nearest_stations(
         return [
             StationWalk(s.id, s.name, walk_minutes(km), "walk") for km, s in within
         ]
-    _, closest = by_distance[0]
-    return [StationWalk(closest.id, closest.name, BUS_FALLBACK_MINUTES, "bus")]
+    km, closest = by_distance[0]
+    return [StationWalk(closest.id, closest.name, bus_minutes(km), "bus")]
