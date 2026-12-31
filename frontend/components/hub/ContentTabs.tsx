@@ -25,9 +25,9 @@ export function ContentTabs({ slug, hubId, initial, center, onGone }: Props) {
   const [kind, setKind] = useState<ContentKind>(initial);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [sort, setSort] = useState<PlaceSort>(DEFAULT_PLACE_SORT);
-  const content = useHubContent(slug, hubId, kind, sort);
   // 약속 날짜는 행사 탭에서만 쓰고 고른다.
   const room = useRoom(slug);
+  const content = useHubContent(slug, hubId, kind, sort, room.data?.meet_date);
   const gone = content.error?.status === 404;
 
   useEffect(() => {

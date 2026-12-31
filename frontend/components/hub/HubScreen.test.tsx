@@ -371,3 +371,24 @@ test("행사 탭에서만 약속 날짜를 고르고, 날짜를 바꾸면 행사
   await waitFor(() => expect(meetDate).toBe("2026-10-11"));
   await waitFor(() => expect(kinds.filter((kind) => kind === "event")).toHaveLength(2));
 });
+
+test("친구가 약속 날짜를 바꾸면 내 화면의 행사도 새 날짜로 다시 불러온다", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+  serveResult();
+  let meetDate = "2026-10-10";
+  server.use(http.get(`${API}/rooms/abc123`, () => HttpResponse.json(room({ meet_date: meetDate }))));
+  const kinds = serveContent((kind) =>
+    HttpResponse.json({ kind, items: kind === "event" ? [{ ...EVENT, title: `${meetDate} 행사` }] : [PLACE], error: null }),
+  );
+  show();
+  await screen.findByText("양재 국밥집");
+  await user.click(screen.getByRole("tab", { name: "행사" }));
+  expect(await screen.findByText("2026-10-10 행사")).toBeInTheDocument();
+
+  meetDate = "2026-10-20";
+  await act(() => vi.advanceTimersByTimeAsync(10_100));
+  expect(await screen.findByText("2026-10-20 행사")).toBeInTheDocument();
+  expect(screen.queryByText("2026-10-10 행사")).not.toBeInTheDocument();
+  expect(kinds).toEqual(["food", "event", "event"]);
+});

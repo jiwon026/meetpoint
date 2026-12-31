@@ -115,8 +115,7 @@ export function useChangeMeetDate(slug: string) {
   const client = useQueryClient();
   return useMutation<RoomOut, ApiError, RoomUpdate>({
     mutationFn: (body) => request<RoomOut>(`/rooms/${slug}`, { method: "PATCH", body: JSON.stringify(body) }),
-    // 행사 목록은 약속 날짜로 고르므로 둘러보기 내용도 다시 불러온다.
-    onSuccess: () => Promise.all([invalidateRoom(client, slug), client.invalidateQueries({ queryKey: ["content", slug] })]),
+    onSuccess: () => invalidateRoom(client, slug),
   });
 }
 
@@ -153,11 +152,12 @@ export function usePlaceSearch(q: string) {
   });
 }
 
-export function useHubContent(slug: string, hubId: number, kind: ContentKind, sort: PlaceSort) {
+export function useHubContent(slug: string, hubId: number, kind: ContentKind, sort: PlaceSort, meetDate?: string) {
   // 정렬을 고를 수 없는 종류는 정렬을 보내지 않고, 캐시도 정렬과 무관하게 하나만 둔다.
   const query = isSortable(kind) ? `kind=${kind}&sort=${sort}` : `kind=${kind}`;
   return useQuery<ContentOut, ApiError>({
-    queryKey: ["content", slug, hubId, query],
+    // 행사는 약속 날짜로 고른다. 누가 날짜를 바꾸든 방 정보가 새로 오면 그 날짜의 행사를 부른다.
+    queryKey: ["content", slug, hubId, query, kind === "event" ? meetDate : null],
     queryFn: () => request<ContentOut>(`/rooms/${slug}/hubs/${hubId}/content?${query}`),
     // 외부 API가 실패해도 서버는 200에 error를 담아 준다. 그 응답은 붙잡아 두지 않고 다시 열 때 새로 부른다.
     staleTime: (query) => (query.state.data?.error ? 0 : Infinity),
